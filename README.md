@@ -1,109 +1,111 @@
 # Calculator MCP
 
-A practical implementation of the **Model Context Protocol (MCP)** that connects a Large Language Model (LLM) with an MCP calculator tool.
+**An MCP-powered calculator integrated with an LLM through FastAPI.**
 
-The project includes:
+Calculator MCP is a Python project demonstrating how Large Language Models (LLMs) can interact with external tools using the **Model Context Protocol (MCP)**.
 
-- An MCP server exposing an asynchronous `add` calculator tool.
-- A FastAPI-compatible OpenAI-style chat API.
-- A terminal MCP/LLM chat client.
-- Pydantic-based environment configuration.
-- Input validation for numeric values and finite results.
+It provides an asynchronous calculator tool, an MCP client-server integration, an OpenAI-compatible chat API, and an interactive terminal client.
+
+The project focuses on clean architecture, reliable tool execution, input validation, and asynchronous communication.
+
+---
 
 ## Architecture
 
-```text
-User
-  |
-  v
-FastAPI Application
-  |
-  v
-LLM Client
-  |
-  v
-MCP Client
-  |
-  v
-MCP Server
-  |
-  v
-Calculator Tool
-  |
-  v
-Tool Result
-  |
-  v
-LLM Response
-```
-
-## Tech Stack
-
-- **Python** – Core programming language.
-- **FastMCP** – Building MCP servers and tools.
-- **FastAPI** – REST API development.
-- **MCP Python SDK** – MCP client-server communication.
-- **OpenAI SDK** – LLM integration.
-- **Uvicorn** – ASGI server.
-- **Pydantic** – Configuration and data validation.
-
-## Features
-
-- MCP server implementation.
-- Calculator tool integration.
-- LLM-powered tool interaction.
-- FastAPI endpoints.
-- Structured tool execution.
-- Input validation and error handling.
-- Asynchronous communication.
-
-## Project Structure
+The application follows a modular architecture connecting the user, LLM, MCP client, and external tools.
 
 ```text
-fastmcp-toolkit/
-│
-calculator-mcp/
-├── src/
-│   └── calculator_mcp/
-│       ├── api.py
-│       ├── agent.py
-│       ├── client.py
-│       ├── config.py
-│       ├── server.py
-│       ├── core/
-│       │   ├── exceptions.py
-│       │   └── registry.py
-│       ├── services/
-│       │   ├── add_services.py
-│       │   └── validation_service.py
-│       └── tools/
-│           ├── __init__.py
-│           └── arithmetic.py
-│
-├── tests/
-│   ├── test_arithmetic.py
-│   └── test_model_connection.py
-├── .env
-├── pyproject.toml
-└── README.md
+                  ┌──────────────┐
+                  │     User     │
+                  └──────┬───────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │  FastAPI / CLI  │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │    LLM Agent    │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │    MCP Client   │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │    MCP Server   │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │ Calculator Tool │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │   Tool Result   │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │  LLM Response   │
+                └─────────────────┘
 ```
 
-## Getting Started
+## Key Features
 
-### 1. Clone the Repository
+- **MCP Server:** Exposes calculator functionality through the Model Context Protocol.
+- **Asynchronous Tool Execution:** Implements an asynchronous `add` tool.
+- **LLM Integration:** Enables the model to discover and invoke external tools.
+- **OpenAI-Compatible API:** Provides chat completion endpoints through FastAPI.
+- **Terminal Client:** Offers an interactive command-line interface for MCP and LLM communication.
+- **Input Validation:** Validates numeric inputs and rejects invalid or non-finite values.
+- **Configuration Management:** Uses Pydantic-based settings and environment variables.
+- **Error Handling:** Provides structured handling of validation and execution errors.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| FastMCP | MCP server and tool implementation |
+| MCP Python SDK | Client-server communication |
+| FastAPI | API development |
+| OpenAI SDK | LLM integration |
+| Pydantic | Configuration and validation |
+| Uvicorn | ASGI application server |
+| Pytest | Automated testing |
+
+---
+
+## Installation
+
+### Option 1: Install Directly from GitHub
+
+Install the project using pip:
 
 ```bash
-git clone <repository-url>
-cd calculator-mcp
+pip install git+https://github.com/belalelshobokshy-bot/fastmcp-toolkit.git
 ```
 
-### 2. Create a Virtual Environment
+### Option 2: Clone and Install Locally
+
+```bash
+git clone https://github.com/belalelshobokshy-bot/fastmcp-toolkit.git
+
+cd fastmcp-toolkit
+```
+
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it:
+Activate the environment:
 
 **Windows PowerShell**
 
@@ -111,15 +113,17 @@ Activate it:
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Dependencies
+Install the project with development dependencies:
 
 ```bash
 pip install -e ".[dev]"
 ```
 
-### 4. Configure Environment Variables
+---
 
-Create a `.env` file in the project root:
+## Configuration
+
+Create a `.env` file in the project root using `.env.example` as a template.
 
 ```dotenv
 SOVEREIGNEG_API_KEY=your-api-key
@@ -129,94 +133,171 @@ APP_NAME=calculator-mcp
 DEBUG=false
 ```
 
-`SOVEREIGNEG_API_KEY` is required. The base URL and model name have defaults in
-`src/calculator_mcp/config.py`, but can be overridden through environment variables.
+### Environment Variables
 
-### 5. Run the FastAPI API
+| Variable | Description |
+|---|---|
+| `SOVEREIGNEG_API_KEY` | API key for the LLM provider (required) |
+| `SOVEREIGNEG_BASE_URL` | LLM provider API endpoint |
+| `MODEL_NAME` | Model used by the application |
+| `APP_NAME` | Application identifier |
+| `DEBUG` | Enables or disables debug mode |
+
+The base URL and model name have defaults defined in `config.py` and can be overridden through environment variables.
+
+---
+
+## Usage
+
+### 1. Start the FastAPI Application
 
 ```bash
 uvicorn calculator_mcp.api:app --app-dir src --host 127.0.0.1 --port 8000 --reload
 ```
 
-The API starts its own MCP server subprocess and will be available at:
+The application will be available at:
 
-```text
-http://127.0.0.1:8000
-```
+- **API Base URL:** http://127.0.0.1:8000
+- **Swagger Documentation:** http://127.0.0.1:8000/docs
 
-Available endpoints:
+### 2. Available API Endpoints
 
-- `GET /health`
-- `GET /v1/models`
-- `POST /v1/chat/completions`
-- Swagger UI: `http://127.0.0.1:8000/docs`
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Application health check |
+| GET | `/v1/models` | Available model information |
+| POST | `/v1/chat/completions` | OpenAI-compatible chat completion |
 
-Example chat request:
+### 3. Send a Chat Request
+
+Example using PowerShell:
 
 ```powershell
 $body = @{
-  messages = @(
-    @{ role = "user"; content = "What is 12 plus 30 plus 8?" }
-  )
+    messages = @(
+        @{
+            role = "user"
+            content = "What is 12 plus 30 plus 8?"
+        }
+    )
 } | ConvertTo-Json -Depth 5
 
 Invoke-RestMethod `
-  -Uri "http://127.0.0.1:8000/v1/chat/completions" `
-  -Method Post `
-  -ContentType "application/json" `
-  -Body $body
+    -Uri "http://127.0.0.1:8000/v1/chat/completions" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
 ```
 
-### 6. Run the MCP Server Directly
+### 4. Run the MCP Server Independently
 
 ```bash
 python -m calculator_mcp.server
 ```
 
-This starts the MCP server over stdio.
+The server communicates through **Standard Input/Output (stdio)**.
 
-### 7. Run the Terminal Chat Client
+### 5. Run the Interactive Terminal Client
 
 ```bash
 python -m calculator_mcp.agent
 ```
 
-The client opens one interactive prompt, discovers the MCP `add` tool, and sends
-the request through the configured LLM.
+The terminal client discovers the available MCP `add` tool and enables the configured LLM to invoke it through an interactive chat session.
+
+---
+
+## Project Structure
+
+```text
+calculator-mcp/
+│
+├── src/
+│   └── calculator_mcp/
+│       ├── api.py
+│       ├── agent.py
+│       ├── client.py
+│       ├── config.py
+│       ├── server.py
+│       │
+│       ├── core/
+│       │   ├── exceptions.py
+│       │   └── registry.py
+│       │
+│       ├── services/
+│       │   ├── add_services.py
+│       │   └── validation_service.py
+│       │
+│       └── tools/
+│           ├── __init__.py
+│           └── arithmetic.py
+│
+├── tests/
+│   ├── test_arithmetic.py
+│   └── test_model_connection.py
+│
+├── .env.example
+├── .gitignore
+├── pyproject.toml
+├── uv.lock
+└── README.md
+```
+
+---
 
 ## Testing
 
-Run the test suite using:
+Run the automated test suite:
 
 ```bash
 pytest
 ```
 
-For coverage:
+Generate a test coverage report:
 
 ```bash
 pytest --cov=calculator_mcp --cov-report=term-missing
 ```
 
-## Learning Objectives
+---
 
-This project explores:
+## Engineering Concepts
 
-- How MCP works.
-- How to build MCP servers and tools.
-- How LLMs interact with external tools.
-- How to connect MCP clients and servers.
-- How to integrate MCP into a FastAPI application.
-- How to structure Python applications for extensibility.
+This project demonstrates practical implementation of:
 
-## Future Improvements
+- Model Context Protocol fundamentals.
+- MCP client-server communication.
+- LLM function and tool calling.
+- Asynchronous Python programming.
+- API development with FastAPI.
+- Modular application architecture.
+- Input validation and error handling.
+- Environment-based configuration.
+- Automated testing with Pytest.
 
-- Add more MCP tools.
-- Support multiple MCP servers.
-- Improve tool discovery and execution.
-- Add more LLM providers.
-- Expand automated testing.
+## Roadmap
+
+Potential future improvements:
+
+- [ ] Introduce additional calculator operations.
+- [ ] Support multiple MCP tools.
+- [ ] Integrate multiple MCP servers.
+- [ ] Add support for additional LLM providers.
+- [ ] Expand test coverage.
+- [ ] Improve observability and execution logging.
+
+---
 
 ## License
 
-This project is licensed under the MIT License.
+Distributed under the **MIT License**. See the `LICENSE` file for more information.
+
+## Author
+
+**Belal El-Shobokshy**
+
+- GitHub: [@belalelshobokshy-bot](https://github.com/belalelshobokshy-bot)
+
+---
+
+*Built to explore practical LLM tool integration using the Model Context Protocol.*
